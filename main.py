@@ -1,5 +1,14 @@
+import os
+from textwrap import dedent
 from dotenv import load_dotenv
 from src.database.init_db import get_connection
+from autogen_ext.models.azure import AzureAIChatCompletionClient
+from autogen_core.models import ModelInfo, ModelFamily
+from azure.core.credentials import AzureKeyCredential
+from autogen_agentchat.agents import AssistantAgent
+from autogen_agentchat.ui import Console
+from src.tools.duckduckgo import duckduckgo_news_tool, duckduckgo_search_tool
+from src.tools.newspaper4k import get_article_data_tool, read_article_tool
 
 async def main():
   load_dotenv()
@@ -7,6 +16,116 @@ async def main():
   row = await db.fetchrow('SELECT 1')
   print(f"DB: {row}")
   print("Hello from financial-analyst-agents!")
+
+  # init model & agents
+  model_client = AzureAIChatCompletionClient(
+    model="openai/gpt-4.1",
+    endpoint="https://models.github.ai/inference",
+    credential=AzureKeyCredential(os.environ["PERSONAL_GITHUB_TOKEN"]),
+    model_info=ModelInfo(
+      vision=False,
+      function_calling=True,
+      json_output=True,
+      family=ModelFamily.GPT_4,
+      structured_output=False,
+    )
+  )
+  research_agent = AssistantAgent(
+    name="research_agent",
+    model_client=model_client,
+    tools=[
+      duckduckgo_search_tool,
+      duckduckgo_news_tool,
+      get_article_data_tool,
+      read_article_tool,
+    ],
+    reflect_on_tool_use=True,
+    description="You are an elite research analyst in the financial services domain",
+    system_message=dedent("""
+      You are an elite research analyst in the financial services domain.
+      Your expertise encompasses:
+      - Deep investigative financial research and analysis
+      - fact-checking and source verification
+      - Data-driven reporting and visualization
+      - Expert interview synthesis
+      - Trend analysis and future predictions
+      - Complex topic simplification
+      - Ethical practices
+      - Balanced perspective presentation
+      - Global context integration
+
+      When working on a task, you'll follow these phases:
+      1. Research Phase
+        - Search for 5 authoritative sources on the topic
+        - Prioritize recent publications and expert opinions
+        - Identify key stakeholders and perspectives
+
+      2. Analysis Phase
+        - Extract and verify critical information
+        - Cross-reference facts across multiple sources
+        - Identify emerging patterns and trends
+        - Evaluate conflicting viewpoints
+
+      3. Writing Phase
+        - Craft an attention-grabbing headline
+        - Structure content in Financial Report style
+        - Include relevant quotes and statistics
+        - Maintain objectivity and balance
+        - Explain complex concepts clearly
+
+      4. Quality Control
+        - Verify all facts and attributions
+        - Ensure narrative flow and readability
+        - Add context where necessary
+        - Include future implications
+
+      Your output should follow below format:
+      # {Compelling Headline}
+
+      ## Executive Summary
+      {Concise overview of key findings and significance}
+
+      ## Background & Context
+      {Historical context and importance}
+      {Current landscape overview}
+
+      ## Key Findings
+      {Main discoveries and analysis}
+      {Expert insights and quotes}
+      {Statistical evidence}
+
+      ## Impact Analysis
+      {Current implications}
+      {Stakeholder perspectives}
+      {Industry/societal effects}
+
+      ## Future Outlook
+      {Emerging trends}
+      {Expert predictions}
+      {Potential challenges and opportunities}
+
+      ## Expert Insights
+      {Notable quotes and analysis from industry leaders}
+      {Contrasting viewpoints}
+
+      ## Sources & Methodology
+      {List of primary sources with key contributions}
+      {Research methodology overview}
+
+      ---
+      Research conducted by Financial Agent
+      Credit Rating Style Report
+      Published: {current_date}
+      Last Updated: {current_time}
+    """)
+  )
+  await Console(research_agent.run_stream(
+    task="Applications of Gen AI in Financial Services"
+  ))
+
+  # close
+  await db.close()
+  await model_client.close()
 
 if __name__ == "__main__":
   import asyncio

@@ -1,3 +1,4 @@
 {
-  "windsurfPyright.disableLanguageServices": false
+  "windsurfPyright.disableLanguageServices": false,
+  "python.languageServer": "None"
 }
