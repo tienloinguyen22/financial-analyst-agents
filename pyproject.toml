@@ -14,4 +14,8 @@ dependencies = [
     "dotenv>=0.9.9",
     "lxml-html-clean>=0.4.2",
     "newspaper4k>=0.9.3.1",
+    "pgvector>=0.4.1",
+    "pypdf2>=3.0.0",
+    "requests>=2.31.0",
+    "sentence-transformers>=5.1.0",
 ]

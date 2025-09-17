@@ -1,5 +1,6 @@
 import os
 import asyncpg
+from pgvector.asyncpg import register_vector
 
 _db = None
 
@@ -11,4 +12,5 @@ async def get_connection():
       raise ValueError("DATABASE_URL is not set")
 
     _db = await asyncpg.connect(database_url)
+    await register_vector(_db)
   return _db

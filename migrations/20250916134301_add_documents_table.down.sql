@@ -1,0 +1,1 @@
+DROP TABLE documents IF EXISTS;
