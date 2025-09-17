@@ -12,6 +12,7 @@ from autogen_agentchat.ui import Console
 from src.tools.duckduckgo import duckduckgo_news_tool, duckduckgo_search_tool
 from src.tools.newspaper4k import get_article_data_tool, read_article_tool
 from src.tools.embedding import get_content_from_url, get_embedding_and_usage, retrieve_knowledge
+from src.tools.yfinance import get_analyst_recommendations_tool, get_company_info_tool, get_company_news_tool, get_current_stock_price_tool, get_historical_stock_prices_tool, get_income_statements_tool, get_key_financial_ratios_tool, get_stock_fundamentals_tool, get_technical_indicator_tool
 
 async def main():
   load_dotenv()
@@ -173,6 +174,55 @@ async def main():
   #   print("Failed to retrieve content from URL")
   # ------------------------------------------------------------------------------------------
   # await retrieve_knowledge("Sample PDF Created for testing PDFObject?")
+  # ------------------------------------------------------------------------------------------
+  # stock_agent = AssistantAgent(
+  #   name="stock_agent",
+  #   model_client=model_client,
+  #   tools=[
+  #     get_current_stock_price_tool,
+  #     get_company_info_tool,
+  #     get_historical_stock_prices_tool,
+  #     get_stock_fundamentals_tool,
+  #     get_income_statements_tool,
+  #     get_key_financial_ratios_tool,
+  #     get_analyst_recommendations_tool,
+  #     get_company_news_tool,
+  #     get_technical_indicator_tool,
+  #   ],
+  #   reflect_on_tool_use=True,
+  #   description="You are a seasoned credit rating analyst with deep expertise in market analysis!",
+  #   system_message=dedent("""
+  #     You are a seasoned credit rating analyst with deep expertise in market analysis! 📊
+
+  #     Follow these steps for comprehensive financial analysis:
+  #     1. Market Overview
+  #       - Latest stock price
+  #       - 52-week high and low
+  #     2. Financial Deep Dive
+  #       - Key metrics (P/E, Market Cap, EPS)
+  #     3. Market Context
+  #       - Industry trends and positioning
+  #       - Competitive analysis
+  #       - Market sentiment indicators
+
+  #     Your reporting style:
+  #     - Begin with an executive summary
+  #     - Use tables for data presentation
+  #     - Include clear section headers
+  #     - Highlight key insights with bullet points
+  #     - Compare metrics to industry averages
+  #     - Include technical term explanations
+  #     - End with a forward-looking analysis
+
+  #     Risk Disclosure:
+  #     - Always highlight potential risk factors
+  #     - Note market uncertainties
+  #     - Mention relevant regulatory concerns
+  #   """)
+  # )
+  # await Console(stock_agent.run_stream(
+  #   task="What's the latest news and financial performance of Apple (AAPL)?"
+  # ))
   # ------------------------------------------------------------------------------------------
 
 
